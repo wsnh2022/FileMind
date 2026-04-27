@@ -72,144 +72,142 @@ dist/
 ```
 
 ---
-## PHASE 0 - Environment Setup (Full Day)
+## PHASE 0 - Environment Setup ✅ COMPLETED
 
-> Rust install + first Tauri compile alone takes 1–2 hours on Windows. Allocate the full day.
+> **Windows note:** Use PowerShell for all commands. Rust install + first Tauri compile alone takes 1–2 hours on Windows.
 
-### 0A - System Prerequisites
+### 0A - System Prerequisites ✅
+
+> **Installation scope — what goes where:**
+>
+> | Tool | Where it lives | Why |
+> |---|---|---|
+> | Rust (`rustc`, `cargo`) | System (rustup) | Compiles Tauri's Rust code |
+> | Node 20 + npm | System | Runs Vite dev server + Tauri CLI |
+> | Tauri CLI (`@tauri-apps/cli`) | Global npm (`npm install -g`) | `npx tauri dev/build` commands |
+> | Python 3.11 | System | Base interpreter |
+> | `fastapi`, `uvicorn`, `lancedb`, `sentence-transformers`, etc. | **Python venv only** | Backend packages — isolated from system Python |
+>
+> Never run `npm install` inside the venv. Never `pip install` Tauri. They don't know about each other until runtime when Tauri spawns the Python backend as a sidecar process.
 
 Install in this order:
 
 **Rust** - https://rustup.rs/ (Windows: run `rustup-init.exe`)
-```bash
+```powershell
 rustup default stable
 rustup update
 ```
 
 **Node 20 LTS** - https://nodejs.org/
 
-**Python 3.11** - https://python.org (pick 3.11.x specifically)
+**Python 3.11** - https://python.org (pick 3.11.x specifically — NOT 3.12, breaks torch/transformers silently)
 
-**Tauri CLI**
-```bash
+**Tauri CLI** — installed globally via npm, NOT inside the Python venv
+```powershell
+# First check if already installed:
+npm list -g @tauri-apps/cli
+# If output is (empty), install it:
 npm install -g @tauri-apps/cli
 ```
 
 Verify everything:
-```bash
-rustc --version    # must show 1.77+
+```powershell
+rustc --version      # must show 1.77+
 cargo --version
-node --version     # must show 20.x
-python --version   # must show 3.11.x
+node --version       # must show 20.x
+py -3.11 --version   # must show 3.11.x
+npx tauri --version  # must show 2.x.x
 ```
 
-### 0B - Python Environment
+### 0B - Python Environment ✅
 
-```bash
-cd rag-desktop/backend
+```powershell
+cd rag-desktop\backend
 
-python3.11 -m venv venv
+# Windows — use py launcher to pin 3.11 exactly:
+py -3.11 -m venv venv
 
-# Windows:
+# Activate:
 venv\Scripts\activate
-# Mac/Linux:
-source venv/bin/activate
+# Prompt changes to (venv) — confirm before running pip
 
-pip install \
-  fastapi==0.115.6 \
-  uvicorn==0.32.1 \
-  lancedb==0.13.0 \
-  sentence-transformers==3.3.1 \
-  pymupdf==1.24.14 \
-  python-docx==1.1.2 \
-  tiktoken==0.7.0 \
-  requests==2.32.3 \
-  python-multipart==0.0.12
-
-pip freeze > requirements.txt
+pip install -r requirements.txt
 ```
 
-> `python-multipart` is required for FastAPI file uploads - omitting it causes silent 422 errors on every upload.
+> `python-multipart` is required for FastAPI file uploads — omitting it causes silent 422 errors on every upload.
 
-Verify imports:
-```bash
-python -c "import fitz; import lancedb; from sentence_transformers import SentenceTransformer; print('all OK')"
+Verify imports (run inside activated venv):
+```powershell
+python -c "import fitz; import lancedb; from sentence_transformers import SentenceTransformer; import tiktoken; print('all OK')"
+# Expected: all OK
 ```
 
-### 0C - Pre-download Embedding Model
+### 0C - Pre-download Embedding Model ✅
 
-Run once while internet is available. Model saved to `backend/models/` and never re-downloaded.
+Run once while internet is available, from `rag-desktop\backend\` with venv active. Model (~90MB) saved to `backend\models\` and never re-downloaded.
 
-```bash
-python -c "
-from sentence_transformers import SentenceTransformer
-model = SentenceTransformer('all-MiniLM-L6-v2', cache_folder='./models')
-print('Model ready:', model.get_sentence_embedding_dimension(), 'dims')
-"
-# Expected output: Model ready: 384 dims
+```powershell
+# Must be run from rag-desktop\backend\ with venv active
+# ./models resolves to backend\models\ — wrong directory = model saved in wrong place
+python -c "from sentence_transformers import SentenceTransformer; model = SentenceTransformer('all-MiniLM-L6-v2', cache_folder='./models'); print('Model ready:', model.get_sentence_embedding_dimension(), 'dims')"
+# Expected: Model ready: 384 dims
 ```
 
-### 0D - Tauri Scaffold
+After download, `backend\models\` contains a `models--sentence-transformers--all-MiniLM-L6-v2` folder. That is correct — it is the HuggingFace cache structure.
 
-```bash
-# From rag-desktop/ root
-npm create tauri-app@latest
-# Choose: React, TypeScript, Vite
+### 0D - Tauri Scaffold ✅
 
+Run from `rag-desktop\` root with venv deactivated (`deactivate` first):
+
+```powershell
+# Use . to scaffold into current folder, not a nested subfolder
+npm create tauri-app@latest .
+```
+
+Answer the prompts exactly as follows:
+
+| Prompt | Answer |
+|---|---|
+| Package name | `tauri-app` (default, press Enter) |
+| Identifier | `com.filemind.app` |
+| Overwrite current directory? | `y` — safe, scaffold only creates its own files and won't touch `backend/`, `config/`, `docs_test/` |
+| Language | `TypeScript / JavaScript - (pnpm, yarn, npm, deno, bun)` |
+| Package manager | `npm` |
+| UI template | `React` |
+| UI flavor | `TypeScript` |
+
+Then install Node dependencies and do the first compile:
+
+```powershell
 npm install
 
 npx tauri dev
-# First compile: 5–10 min. A blank window opening = success.
+# First compile: 5–10 min (Rust builds 391 crates from scratch — this is normal).
+# "Welcome to Tauri + React" window opening = success.
+# Close the window and Ctrl+C to stop.
 ```
 
-### 0E - Config File
+### 0E - Config Files ✅
 
-Create `config/settings.json`:
-```json
-{
-  "openrouter_api_key": "sk-or-YOUR-KEY-HERE",
-  "backend_port": 8787,
-  "model_path": "./models",
-  "db_path": "./data"
-}
-```
+Both files already created:
 
-Create `backend/config.py`:
-```python
-import json, sys, os
-from pathlib import Path
-
-def get_base_dir():
-    # Works in both dev and PyInstaller packaged mode
-    if getattr(sys, 'frozen', False):
-        return os.path.dirname(sys.executable)
-    return os.path.dirname(__file__)
-
-BASE_DIR = Path(get_base_dir())
-CONFIG_PATH = BASE_DIR.parent / "config" / "settings.json"
-
-with open(CONFIG_PATH) as f:
-    _cfg = json.load(f)
-
-OPENROUTER_API_KEY = _cfg["openrouter_api_key"]
-BACKEND_PORT       = _cfg.get("backend_port", 8787)
-MODEL_PATH         = str(BASE_DIR / _cfg.get("model_path", "./models"))
-DB_PATH            = str(BASE_DIR / _cfg.get("db_path", "./data"))
-```
+- `rag-desktop\config\settings.json` — **replace the placeholder API key with your real OpenRouter key before running Phase 6**
+- `rag-desktop\backend\config.py` — uses `sys.frozen` path resolution so data/model paths work in both dev and packaged builds
 
 ### 0F - Git Baseline
 
-```bash
-git init
+```powershell
 git add .
 git commit -m "phase0: environment frozen, model downloaded, config ready"
 ```
 
 **Phase 0 Done When:**
-- [ ] `rustc --version` works
-- [ ] `npx tauri dev` opens a blank Tauri window
-- [ ] All Python imports pass the verify step
-- [ ] `backend/models/` folder exists with model files
+- [x] `rustc --version` shows 1.77+
+- [x] `npx tauri --version` shows 2.x.x
+- [x] `npx tauri dev` opens "Welcome to Tauri + React" window
+- [x] All Python imports pass (`all OK`)
+- [x] `backend\models\` folder exists with model files (384 dims confirmed)
+- [ ] Real OpenRouter API key added to `config\settings.json` (needed for Phase 6)
 
 ---
 

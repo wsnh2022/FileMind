@@ -1,0 +1,26 @@
+# Python
+rag-desktop/backend/venv/
+rag-desktop/backend/data/
+rag-desktop/backend/models/
+rag-desktop/backend/logs/
+rag-desktop/backend/build/
+rag-desktop/backend/dist/
+__pycache__/
+*.py[cod]
+*.pyo
+*.spec
+
+# Config with secrets — NEVER commit
+rag-desktop/config/settings.json
+
+# Node / Tauri
+rag-desktop/node_modules/
+rag-desktop/dist/
+rag-desktop/src-tauri/target/
+
+# Build outputs
+rag-desktop/builds/
+
+# OS
+.DS_Store
+Thumbs.db
