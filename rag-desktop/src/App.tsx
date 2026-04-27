@@ -1,51 +1,72 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
+import { useEffect, useState } from "react";
+import Import from "./pages/Import";
+import Ask from "./pages/Ask";
+import { checkHealth } from "./api/client";
 import "./App.css";
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+type Tab = "import" | "ask";
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
+export default function App() {
+  const [tab, setTab] = useState<Tab>("import");
+  const [online, setOnline] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    checkHealth().then(setOnline);
+    const id = setInterval(() => checkHealth().then(setOnline), 10_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const dotClass =
+    online === null ? "dot-checking" : online ? "dot-online" : "dot-offline";
+  const dotLabel =
+    online === null ? "Checking..." : online ? "Backend online" : "Backend offline";
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div style={{ maxWidth: "860px", margin: "0 auto", padding: "1.5rem 1.75rem" }}>
+      {/* Header */}
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "1.75rem" }}>
+        <div>
+          <h1 style={{ fontSize: "1.6rem", color: "#e2e2f0", marginBottom: "0.2rem" }}>
+            Filemind
+          </h1>
+          <p style={{ color: "#6b6b88", fontSize: "0.85rem" }}>
+            Local RAG: ask questions about your documents
+          </p>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginTop: "0.4rem" }}>
+          <div className={dotClass} />
+          <span style={{ fontSize: "0.78rem", color: "#6b6b88" }}>{dotLabel}</span>
+        </div>
       </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
 
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+      {/* Tab bar */}
+      <div style={{ display: "flex", borderBottom: "1px solid #2a2a40", marginBottom: "1.75rem" }}>
+        {(["import", "ask"] as Tab[]).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            style={{
+              padding: "0.5rem 1.5rem",
+              background: "transparent",
+              borderRadius: 0,
+              borderBottom: tab === t ? "2px solid #646cff" : "2px solid transparent",
+              color: tab === t ? "#646cff" : "#6b6b88",
+              fontWeight: tab === t ? 600 : 400,
+              fontSize: "0.95rem",
+              marginBottom: "-1px",
+            }}
+          >
+            {t === "import" ? "Import" : "Ask"}
+          </button>
+        ))}
+      </div>
+
+      <div style={{ display: tab === "import" ? "block" : "none" }}>
+        <Import online={online} />
+      </div>
+      <div style={{ display: tab === "ask" ? "block" : "none" }}>
+        <Ask online={online} />
+      </div>
+    </div>
   );
 }
-
-export default App;

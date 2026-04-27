@@ -680,10 +680,10 @@ logger.error(f"Parse failed for {file.filename}: {e}")
 - All API calls → show spinner, disable button during request
 
 **Phase 8 Done When:**
-- [ ] Upload unsupported file → friendly error, no crash
-- [ ] Bad OpenRouter key → readable error shown in UI
-- [ ] All errors appear in `logs/app.log`
-- [ ] UI shows error states - no blank screens
+- [x] Upload unsupported file → friendly error, no crash
+- [x] Bad OpenRouter key → readable error shown in UI
+- [x] All errors appear in `logs/app.log`
+- [x] UI shows error states - no blank screens
 
 ---
 
