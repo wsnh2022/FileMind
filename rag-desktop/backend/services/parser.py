@@ -26,7 +26,7 @@ def parse_file(file_path: str) -> dict:
     else:
         raise ValueError(f"Unsupported file type: {ext}")
 
-    logger.info("Parsed %s — %d chars", path.name, len(text))
+    logger.info("Parsed %s - %d chars", path.name, len(text))
 
     return {
         "file_name": path.name,
@@ -37,7 +37,7 @@ def parse_file(file_path: str) -> dict:
 
 
 def _parse_pdf(file_path: str) -> str:
-    import fitz  # PyMuPDF — always import fitz, never pymupdf
+    import fitz  # PyMuPDF - always import fitz, never pymupdf
     doc = fitz.open(file_path)
     pages = [page.get_text() for page in doc]
     doc.close()

@@ -3,8 +3,8 @@ import tiktoken
 
 logger = logging.getLogger(__name__)
 
-CHUNK_SIZE = 500   # tokens per chunk
-OVERLAP    = 75    # tokens overlap between consecutive chunks
+CHUNK_SIZE = 800   # tokens per chunk
+OVERLAP    = 100   # tokens overlap between consecutive chunks
 
 _enc = tiktoken.get_encoding("cl100k_base")
 
@@ -27,7 +27,7 @@ def chunk_text(text: str, file_name: str) -> list[dict]:
 
         chunk_text_str = _enc.decode(chunk_tokens)
         chunks.append({
-            "chunk_id":    len(chunks),   # int32 — matches LanceDB schema in Phase 5
+            "chunk_id":    len(chunks),   # int32 - matches LanceDB schema in Phase 5
             "file_name":   file_name,
             "text":        chunk_text_str,
             "token_count": len(chunk_tokens),

@@ -8,9 +8,9 @@ rag-desktop/backend/dist/
 __pycache__/
 *.py[cod]
 *.pyo
-*.spec
 
 # Config with secrets — NEVER commit
+rag-desktop/backend/config/settings.json
 rag-desktop/config/settings.json
 
 # Node / Tauri
@@ -20,6 +20,15 @@ rag-desktop/src-tauri/target/
 
 # Build outputs
 rag-desktop/builds/
+
+# Claude Code local project settings
+.claude/
+
+# Test documents — keep folder via .gitkeep, ignore actual files
+rag-desktop/docs_test/*.pdf
+rag-desktop/docs_test/*.txt
+rag-desktop/docs_test/*.docx
+rag-desktop/docs_test/*.md
 
 # OS
 .DS_Store

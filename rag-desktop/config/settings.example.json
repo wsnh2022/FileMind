@@ -1,0 +1,6 @@
+{
+  "openrouter_api_key": "sk-or-v1-your-key-here",
+  "backend_port": 8787,
+  "model_path": "./models",
+  "db_path": "./data"
+}
