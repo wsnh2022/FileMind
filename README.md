@@ -8,16 +8,16 @@ Import documents → ask questions → get grounded, streaming answers with sour
 
 ## Features
 
-- **Folder & file import** — drag files or folders (including nested subfolders) onto the drop zone, or use Add Files / Add Folder buttons; review a queue before processing
-- **Client-side embeddings** — `all-MiniLM-L6-v2` via Transformers.js (no Python ML dependencies)
-- **Hybrid search** — BM25 + vector search merged via Reciprocal Rank Fusion
-- **Query rewriting** — vague questions are rephrased into keyword-rich queries before retrieval
-- **LLM reranking** — top results re-scored for relevance before being sent to the LLM
-- **Source excerpt highlighting** — click any source chip to see the exact chunk used in the answer
-- **Streaming responses** — tokens stream word by word with a blinking cursor
-- **Conversation history** — multi-turn context with a Clear button
-- **Settings UI** — change API key and model without editing JSON
-- **Delete from index** — remove any indexed file with one click
+- **Folder & file import** - drag files or folders (including nested subfolders) onto the drop zone, or use Add Files / Add Folder buttons; review a queue before processing
+- **Client-side embeddings** - `all-MiniLM-L6-v2` via Transformers.js (no Python ML dependencies)
+- **Hybrid search** - BM25 + vector search merged via Reciprocal Rank Fusion
+- **Query rewriting** - vague questions are rephrased into keyword-rich queries before retrieval
+- **LLM reranking** - top results re-scored for relevance before being sent to the LLM
+- **Source excerpt highlighting** - click any source chip to see the exact chunk used in the answer
+- **Streaming responses** - tokens stream word by word with a blinking cursor
+- **Conversation history** - multi-turn context with a Clear button
+- **Settings UI** - change API key and model without editing JSON
+- **Delete from index** - remove any indexed file with one click
 
 ---
 
@@ -25,27 +25,27 @@ Import documents → ask questions → get grounded, streaming answers with sour
 
 ### Start both at once
 ```
-rag-desktop\start-dev.bat
+start-dev.bat
 ```
-Opens two terminal windows — backend (FastAPI on port 8787) and Tauri frontend (Vite HMR). This is the normal way to develop.
+Opens two terminal windows - backend (FastAPI on port 8787) and Tauri frontend (Vite HMR). This is the normal way to develop.
 
 ### Or start them separately
 
 **Backend only:**
 ```
-rag-desktop\backend\start-backend.bat
+backend\start-backend.bat
 ```
 
 **Frontend only (backend already running):**
 ```
-rag-desktop\start-tauri-dev.bat
+start-tauri-dev.bat
 ```
 
 ### When to restart what
 
 | What changed | Action |
 |---|---|
-| TypeScript / React / CSS | Nothing — Vite HMR handles it automatically |
+| TypeScript / React / CSS | Nothing - Vite HMR handles it automatically |
 | Python backend (`app.py`, `services/`) | Ctrl+C backend window → re-run `start-backend.bat` |
 | Rust (`src-tauri/src/lib.rs`) | Stop Tauri dev → `npm run tauri dev` (~30–60s recompile) |
 
@@ -54,7 +54,7 @@ rag-desktop\start-tauri-dev.bat
 ## Project Structure
 
 ```
-rag-desktop/
+FileMind/
 ├── backend/                  # Python FastAPI backend
 │   ├── app.py                # All routes + /ask pipeline
 │   ├── config.py             # Reads config/settings.json
@@ -101,12 +101,11 @@ Edit `backend/config/settings.json` or use the Settings tab in the app:
 ## Production Build
 
 ```powershell
-# Step 1 — build the Python sidecar (only needed when Python code changes)
-cd rag-desktop\backend
+# Step 1 - build the Python sidecar (only needed when Python code changes)
+cd backend
 .\build-backend.ps1
 
-# Step 2 — build the full Tauri installer
-cd rag-desktop
+# Step 2 - build the full Tauri installer
 npm run tauri build
 ```
 
@@ -116,7 +115,7 @@ Outputs: `src-tauri/target/release/bundle/nsis/Filemind_*_x64-setup.exe` (~322 M
 
 ## Notes
 
-- **Re-importing a file** overwrites its existing chunks cleanly — no duplicates.
-- **Embeddings run client-side** in a Web Worker — no Python ML packages, no network call after first model download.
+- **Re-importing a file** overwrites its existing chunks cleanly - no duplicates.
+- **Embeddings run client-side** in a Web Worker - no Python ML packages, no network call after first model download.
 - **Each `/ask` runs 3 LLM calls**: query rewrite → rerank → answer stream. Expect ~2–5s before the first token.
 - **No API key?** Get one free at [openrouter.ai](https://openrouter.ai) and enter it in the Settings tab.

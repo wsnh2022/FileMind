@@ -1,9 +1,9 @@
 # build-backend.ps1
 # Builds the Filemind Python backend into a standalone .exe using PyInstaller.
-# Run this from rag-desktop/backend/ before running `npm run tauri build`.
+# Run this from backend/ before running `npm run tauri build`.
 #
 # Usage:
-#   cd rag-desktop/backend
+#   cd backend
 #   .\build-backend.ps1
 
 Set-StrictMode -Off
@@ -51,5 +51,5 @@ Write-Host ""
 Write-Host "Done! Sidecar binary ready:" -ForegroundColor Green
 Write-Host "  $dst" -ForegroundColor White
 Write-Host ""
-Write-Host "Next step: cd .. && npm run tauri build" -ForegroundColor Cyan
+Write-Host "Next step: npm run tauri build (from repo root)" -ForegroundColor Cyan
 Write-Host ""

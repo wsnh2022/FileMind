@@ -54,8 +54,7 @@ cargo --version      # cargo 1.7x.x
 Run these once after cloning:
 
 ```powershell
-# 1. Install JS dependencies
-cd rag-desktop
+# 1. Install JS dependencies (from repo root)
 npm install
 
 # 2. Create Python virtual environment
@@ -74,7 +73,7 @@ venv\Scripts\pip install -r requirements.txt
 
 **One command - double-click or run in terminal:**
 ```
-rag-desktop\start-dev.bat
+start-dev.bat
 ```
 
 This opens two windows:
@@ -100,7 +99,7 @@ This opens two windows:
 
 ### Running backend alone (for API testing)
 ```powershell
-cd rag-desktop\backend
+cd backend
 .\start-backend.bat
 # or directly:
 venv\Scripts\python.exe app.py
@@ -118,7 +117,7 @@ The Python backend must be compiled into a standalone `.exe` using PyInstaller.
 This is the slow step (~3-4 minutes, done once).
 
 ```powershell
-cd rag-desktop\backend
+cd backend
 .\build-backend.ps1
 ```
 
@@ -140,7 +139,6 @@ If you only changed the frontend (TypeScript/React), skip to Step 2.
 ### Step 2 - Build the Tauri app
 
 ```powershell
-cd rag-desktop
 npm run tauri build
 ```
 
@@ -148,14 +146,14 @@ This does three things in order:
 1. **TypeScript + Vite build** (`tsc && vite build`) - type-checks the entire codebase strictly,
    then compiles React/TypeScript to static files in `dist/` (~8 seconds)
 2. **Rust compile** - builds the Tauri shell in release mode
-   - First build (cold): **~8 minutes** — Cargo downloads and compiles ~270 crates
+   - First build (cold): **~8 minutes** - Cargo downloads and compiles ~270 crates
    - Incremental rebuild (only Rust changed): **~1-2 minutes**
    - Frontend-only rebuild (no Rust changes): **~10-15 seconds**
 3. **Bundle** - downloads WiX and NSIS packaging tools automatically, then produces two installers
 
 > **TypeScript note:** `npm run tauri build` runs `tsc` (strict type checking) before Vite.
 > The dev server (`npm run tauri dev`) skips `tsc` and is more lenient.
-> If `tauri build` fails with type errors that the dev server didn't catch, fix the types —
+> If `tauri build` fails with type errors that the dev server didn't catch, fix the types -
 > do not use `// @ts-ignore` unless the type definition itself is wrong (e.g. volatile
 > third-party `@types` packages like `@huggingface/transformers`).
 
@@ -168,12 +166,12 @@ Tauri produces **two installer formats** in the same build:
 | NSIS (recommended) | `src-tauri\target\release\bundle\nsis\Filemind_0.1.0_x64-setup.exe` | ~322 MB |
 | MSI | `src-tauri\target\release\bundle\msi\Filemind_0.1.0_x64_en-US.msi` | ~323 MB |
 
-Use the **NSIS `.exe`** for standard installs — it has a friendlier installer UI.
+Use the **NSIS `.exe`** for standard installs - it has a friendlier installer UI.
 The MSI is for enterprise/GPO deployment.
 
 > **Why ~320 MB?** The installer bundles the full Python runtime (PyInstaller onefile, ~180 MB)
 > and the ONNX WebAssembly runtime (`ort-wasm-simd-threaded.wasm`, ~24 MB raw).
-> This is expected — there are no external dependencies the user needs to install.
+> This is expected - there are no external dependencies the user needs to install.
 
 Double-click the setup `.exe` to install. Filemind will appear in your Start menu.
 
@@ -199,48 +197,47 @@ so you manage the backend manually.
 ## Project Structure
 
 ```
-FILEMIND/
+FileMind/
 ├── CLAUDE.md                       # Claude Code project instructions
-└── rag-desktop/
-    ├── src/                        # React frontend (TypeScript)
-    │   ├── App.tsx                 # Root: tabs, health check, embedder init
-    │   ├── App.css                 # Global styles
-    │   ├── pages/
-    │   │   ├── Import.tsx          # File/folder upload, queue review, indexed file list
-    │   │   ├── Ask.tsx             # Question form + multi-turn conversation thread
-    │   │   ├── Results.tsx         # Answer display, clickable source excerpts, token usage
-    │   │   └── Settings.tsx        # API key + model selector
-    │   ├── api/client.ts           # All fetch calls to the backend (single source of truth)
-    │   ├── hooks/useEmbedder.ts    # Web Worker wrapper for Transformers.js embeddings
-    │   └── workers/embedder.worker.ts  # ONNX worker: all-MiniLM-L6-v2 (384-dim, quantized)
-    │
-    ├── src-tauri/                  # Rust / Tauri config
-    │   ├── src/lib.rs              # Sidecar launch (release only, gated by cfg(not(debug_assertions)))
-    │   ├── tauri.conf.json         # App name, window size, CSP, bundle config
-    │   ├── capabilities/default.json  # Shell permissions for sidecar
-    │   └── Cargo.toml              # Rust dependencies
-    │
-    ├── backend/                    # Python FastAPI backend
-    │   ├── app.py                  # All HTTP endpoints + /ask pipeline (6-stage)
-    │   ├── config.py               # Path resolution (dev vs PyInstaller frozen)
-    │   ├── config/settings.json    # API key, model, port (dev only)
-    │   ├── services/
-    │   │   ├── parser.py           # PDF/DOCX/TXT/MD text extraction
-    │   │   ├── chunker.py          # tiktoken chunking (800 tokens, 100 overlap)
-    │   │   ├── indexer.py          # LanceDB: store, vector search, list, delete, get_all_chunks
-    │   │   ├── llm.py              # OpenRouter SSE streaming (build_prompt, ask_llm_stream)
-    │   │   └── retriever.py        # Phase 2: BM25, RRF merge, query rewrite, LLM rerank
-    │   ├── filemind-backend.spec   # PyInstaller build spec
-    │   ├── build-backend.ps1       # Run to rebuild the sidecar .exe
-    │   ├── requirements.txt        # Python dependencies (pinned)
-    │   └── data/                   # LanceDB vector store (gitignored)
-    │
-    ├── PHASES.md                   # Product roadmap (Phases 1-4)
-    ├── DEVELOPMENT.md              # This file
-    ├── start-dev.bat               # Start backend + frontend together (recommended)
-    ├── start-tauri-dev.bat         # Frontend only launcher
-    ├── package.json                # npm scripts
-    └── vite.config.ts              # Vite + Tauri dev server config
+├── src/                            # React frontend (TypeScript)
+│   ├── App.tsx                     # Root: tabs, health check, embedder init
+│   ├── App.css                     # Global styles
+│   ├── pages/
+│   │   ├── Import.tsx              # File/folder upload, queue review, indexed file list
+│   │   ├── Ask.tsx                 # Question form + multi-turn conversation thread
+│   │   ├── Results.tsx             # Answer display, clickable source excerpts, token usage
+│   │   └── Settings.tsx            # API key + model selector
+│   ├── api/client.ts               # All fetch calls to the backend (single source of truth)
+│   ├── hooks/useEmbedder.ts        # Web Worker wrapper for Transformers.js embeddings
+│   └── workers/embedder.worker.ts  # ONNX worker: all-MiniLM-L6-v2 (384-dim, quantized)
+│
+├── src-tauri/                      # Rust / Tauri config
+│   ├── src/lib.rs                  # Sidecar launch (release only, gated by cfg(not(debug_assertions)))
+│   ├── tauri.conf.json             # App name, window size, CSP, bundle config
+│   ├── capabilities/default.json   # Shell permissions for sidecar
+│   └── Cargo.toml                  # Rust dependencies
+│
+├── backend/                        # Python FastAPI backend
+│   ├── app.py                      # All HTTP endpoints + /ask pipeline (6-stage)
+│   ├── config.py                   # Path resolution (dev vs PyInstaller frozen)
+│   ├── config/settings.json        # API key, model, port (dev only)
+│   ├── services/
+│   │   ├── parser.py               # PDF/DOCX/TXT/MD text extraction
+│   │   ├── chunker.py              # tiktoken chunking (800 tokens, 100 overlap)
+│   │   ├── indexer.py              # LanceDB: store, vector search, list, delete, get_all_chunks
+│   │   ├── llm.py                  # OpenRouter SSE streaming (build_prompt, ask_llm_stream)
+│   │   └── retriever.py            # BM25, RRF merge, query rewrite, LLM rerank
+│   ├── filemind-backend.spec       # PyInstaller build spec
+│   ├── build-backend.ps1           # Run to rebuild the sidecar .exe
+│   ├── requirements.txt            # Python dependencies (pinned)
+│   └── data/                       # LanceDB vector store (gitignored)
+│
+├── PHASES.md                       # Product roadmap (Phases 1-4)
+├── DEVELOPMENT.md                  # This file
+├── start-dev.bat                   # Start backend + frontend together (recommended)
+├── start-tauri-dev.bat             # Frontend only launcher
+├── package.json                    # npm scripts
+└── vite.config.ts                  # Vite + Tauri dev server config
 ```
 
 ---

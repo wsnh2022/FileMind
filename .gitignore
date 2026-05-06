@@ -1,34 +1,54 @@
 # Python
-rag-desktop/backend/venv/
-rag-desktop/backend/data/
-rag-desktop/backend/models/
-rag-desktop/backend/logs/
-rag-desktop/backend/build/
-rag-desktop/backend/dist/
+backend/venv/
+backend/data/
+backend/models/
+backend/logs/
+backend/build/
+backend/dist/
 __pycache__/
 *.py[cod]
 *.pyo
 
-# Config with secrets — NEVER commit
-rag-desktop/backend/config/settings.json
-rag-desktop/config/settings.json
+# Config with secrets - NEVER commit
+backend/config/settings.json
+config/settings.json
 
 # Node / Tauri
-rag-desktop/node_modules/
-rag-desktop/dist/
-rag-desktop/src-tauri/target/
+node_modules/
+dist/
+dist-ssr
+src-tauri/target/
 
 # Build outputs
-rag-desktop/builds/
+builds/
 
 # Claude Code local project settings
 .claude/
 
-# Test documents — keep folder via .gitkeep, ignore actual files
-rag-desktop/docs_test/*.pdf
-rag-desktop/docs_test/*.txt
-rag-desktop/docs_test/*.docx
-rag-desktop/docs_test/*.md
+# Test documents - keep folder via .gitkeep, ignore actual files
+docs_test/*.pdf
+docs_test/*.txt
+docs_test/*.docx
+docs_test/*.md
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.local
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
 # OS
 .DS_Store
