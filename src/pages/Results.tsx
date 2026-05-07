@@ -96,7 +96,7 @@ export default function Results({ answer, sources, streaming, usage }: ResultsPr
                 letterSpacing: "0.03em",
                 textTransform: "uppercase",
               }}>
-                {sources[openIdx].file_name} — excerpt
+                {sources[openIdx].file_name} - excerpt
               </div>
               {sources[openIdx].text}
             </div>

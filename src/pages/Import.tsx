@@ -24,7 +24,7 @@ async function collectFromEntry(entry: FileSystemEntry): Promise<File[]> {
       (entry as FileSystemFileEntry).file((f) => resolve([f]), () => resolve([]));
     });
   }
-  // Directory: readEntries returns max 100 per call — loop until exhausted
+  // Directory: readEntries returns max 100 per call - loop until exhausted
   const reader = (entry as FileSystemDirectoryEntry).createReader();
   const subEntries: FileSystemEntry[] = [];
   while (true) {
@@ -67,7 +67,7 @@ export default function Import({ online, booting, everOnline, embedderReady, emb
   function addToQueue(incoming: File[]) {
     if (!incoming.length) return;
     setQueue((prev) => {
-      // Deduplicate by name — last write wins
+      // Deduplicate by name - last write wins
       const existing = new Map(prev.map((f) => [f.name, f]));
       incoming.forEach((f) => existing.set(f.name, f));
       return Array.from(existing.values());
@@ -157,14 +157,14 @@ export default function Import({ online, booting, everOnline, embedderReady, emb
       <div>
         <h2 style={{ color: "#e2e2f0", marginBottom: "0.25rem" }}>Import Documents</h2>
         <p style={{ color: "#6b6b88", fontSize: "0.85rem" }}>
-          Supported: PDF, DOCX, TXT, MD (max 50 MB each) — drag files or folders, or use the buttons below
+          Supported: PDF, DOCX, TXT, MD (max 50 MB each) - drag files or folders, or use the buttons below
         </p>
       </div>
 
       {online === false && (
         booting
           ? <div className="alert" style={{ background: "rgba(100,108,255,0.1)", border: "1px solid rgba(100,108,255,0.3)", color: "#a0a0c0" }}>
-              Backend is starting up — this may take a few seconds
+              Backend is starting up - this may take a few seconds
             </div>
           : everOnline
             ? <div className="alert alert-error">Backend went offline. Please restart the app.</div>
@@ -172,7 +172,7 @@ export default function Import({ online, booting, everOnline, embedderReady, emb
       )}
       {!embedderReady && online !== false && (
         <div className="alert" style={{ background: "rgba(100,108,255,0.1)", border: "1px solid rgba(100,108,255,0.3)", color: "#a0a0c0" }}>
-          AI model loading — import will be available shortly...
+          AI model loading - import will be available shortly...
         </div>
       )}
 
@@ -324,7 +324,7 @@ export default function Import({ online, booting, everOnline, embedderReady, emb
             <div className="alert alert-success">
               {succeeded.length === 1
                 ? `Indexed ${succeeded[0].indexed} chunks from "${succeeded[0].name}"`
-                : `${succeeded.length} files indexed — ${succeeded.reduce((s, r) => s + (r.indexed ?? 0), 0)} total chunks`}
+                : `${succeeded.length} files indexed - ${succeeded.reduce((s, r) => s + (r.indexed ?? 0), 0)} total chunks`}
             </div>
           )}
           {failed.map((r) => (

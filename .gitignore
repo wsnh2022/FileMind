@@ -53,3 +53,6 @@ lerna-debug.log*
 # OS
 .DS_Store
 Thumbs.db
+gitsync.bat 
+deploy-log.txt 
+.gitsync.lock 

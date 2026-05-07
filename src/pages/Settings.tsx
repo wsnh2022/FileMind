@@ -63,7 +63,7 @@ export default function Settings({ online, booting, everOnline }: SettingsProps)
       {online === false && (
         booting
           ? <div className="alert" style={{ background: "rgba(100,108,255,0.1)", border: "1px solid rgba(100,108,255,0.3)", color: "#a0a0c0" }}>
-              Backend is starting up — this may take a few seconds
+              Backend is starting up - this may take a few seconds
             </div>
           : everOnline
             ? <div className="alert alert-error">Backend went offline. Please restart the app.</div>

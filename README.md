@@ -1,3 +1,5 @@
+![cover](src/assets/filemind.png)
+
 # FILEMIND - Desktop RAG App
 
 A local RAG (Retrieval-Augmented Generation) desktop app built with Tauri + React + TypeScript (frontend) and FastAPI + LanceDB (backend).

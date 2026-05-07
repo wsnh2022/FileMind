@@ -241,7 +241,7 @@ async def ask(body: dict):
         yield f"data: {_json.dumps({'type': 'done'})}\n\n"
 
     file_names = sorted(set(c["file_name"] for c in final_chunks))
-    logger.info("Streaming /ask — rewritten=%r, %d final chunks, sources=%s",
+    logger.info("Streaming /ask - rewritten=%r, %d final chunks, sources=%s",
                 rewritten[:60], len(final_chunks), file_names)
     return StreamingResponse(_stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

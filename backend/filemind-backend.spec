@@ -38,7 +38,7 @@ hiddenimports = [
     'services.llm',
     'services.parser',
     'services.retriever',   # Phase 2 hybrid search module
-    'rank_bm25',            # BM25 — pure Python, no collect_all needed
+    'rank_bm25',            # BM25 - pure Python, no collect_all needed
     # pyarrow compute (used by list_files_with_counts)
     'pyarrow.compute',
 ]

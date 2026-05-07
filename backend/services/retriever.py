@@ -1,5 +1,5 @@
 """
-retriever.py — Phase 2 hybrid search, query rewrite, and LLM rerank.
+retriever.py - Phase 2 hybrid search, query rewrite, and LLM rerank.
 
 API key / model are read from services.llm at call time so that /settings
 updates propagate automatically without needing a separate copy here.
@@ -76,7 +76,7 @@ _REWRITE_PROMPT = (
     "You are a search query optimizer. Rewrite the user's question into a concise, "
     "keyword-rich search query that will retrieve the most relevant document chunks. "
     "Remove filler words. Keep named entities (names, codes, acronyms) exactly as given. "
-    "Output ONLY the rewritten query — no explanation, no quotes, no prefix.\n\n"
+    "Output ONLY the rewritten query - no explanation, no quotes, no prefix.\n\n"
     "User question: {question}\n"
     "Rewritten query:"
 )
@@ -101,7 +101,7 @@ def rewrite_query(question: str) -> str:
             timeout=10,
         )
         if resp.status_code != 200:
-            logger.warning("rewrite_query: LLM returned %d — using original", resp.status_code)
+            logger.warning("rewrite_query: LLM returned %d - using original", resp.status_code)
             return question
         rewritten = resp.json()["choices"][0]["message"]["content"].strip()
         if not rewritten:
@@ -109,7 +109,7 @@ def rewrite_query(question: str) -> str:
         logger.info("Query rewritten: %r → %r", question[:60], rewritten[:60])
         return rewritten
     except Exception as e:
-        logger.warning("rewrite_query failed (%s) — using original", e)
+        logger.warning("rewrite_query failed (%s) - using original", e)
         return question
 
 
@@ -155,7 +155,7 @@ def llm_rerank(question: str, chunks: list[dict], top_n: int = 4) -> list[dict]:
             timeout=15,
         )
         if resp.status_code != 200:
-            logger.warning("llm_rerank: LLM returned %d — using pre-rerank order", resp.status_code)
+            logger.warning("llm_rerank: LLM returned %d - using pre-rerank order", resp.status_code)
             return chunks[:top_n]
 
         raw = resp.json()["choices"][0]["message"]["content"].strip()
@@ -193,5 +193,5 @@ def llm_rerank(question: str, chunks: list[dict], top_n: int = 4) -> list[dict]:
         return ordered
 
     except Exception as e:
-        logger.warning("llm_rerank failed (%s) — using pre-rerank order", e)
+        logger.warning("llm_rerank failed (%s) - using pre-rerank order", e)
         return chunks[:top_n]
